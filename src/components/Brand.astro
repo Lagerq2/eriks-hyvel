@@ -1,0 +1,33 @@
+---
+import { Image } from "astro:assets";
+import logo from "../assets/eriks-hyvelentreprenad.jpg";
+import { company } from "../data/company";
+---
+
+<a
+  href="#start"
+  class="brand overflow-hidden"
+  aria-label={company.name + " – startsida"}
+>
+  <Image
+    src={logo}
+    width={600}
+    alt={company.name}
+    loading="eager"
+    format="webp"
+    quality={95}
+  />
+</a>
+<style>
+  .brand {
+    display: block;
+    width: clamp(170px, 17vw, 235px);
+    aspect-ratio: 4.15;
+    mix-blend-mode: screen;
+  }
+  .brand img {
+    width: 100%;
+    height: auto;
+    transform: translateY(-34.2%);
+  }
+</style>

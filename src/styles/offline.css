@@ -1,0 +1,38 @@
+@layer utilities {
+  .flex {
+    display: flex;
+  }
+  .grid {
+    display: grid;
+  }
+  .items-center {
+    align-items: center;
+  }
+  .justify-between {
+    justify-content: space-between;
+  }
+  .relative {
+    position: relative;
+  }
+  .absolute {
+    position: absolute;
+  }
+  .overflow-hidden {
+    overflow: hidden;
+  }
+  .object-cover {
+    object-fit: cover;
+  }
+  .w-full {
+    width: 100%;
+  }
+  .h-full {
+    height: 100%;
+  }
+  .flex-wrap {
+    flex-wrap: wrap;
+  }
+  .uppercase {
+    text-transform: uppercase;
+  }
+}

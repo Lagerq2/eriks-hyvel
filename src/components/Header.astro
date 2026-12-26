@@ -1,0 +1,168 @@
+---
+import Brand from "./Brand.astro";
+import Icon from "./Icon.astro";
+import { company, menu } from "../data/company";
+---
+
+<header>
+  <div class="wrap flex items-center justify-between">
+    <Brand />
+
+    <a
+      class="phone flex items-center"
+      href={"tel:" + company.tel}
+      aria-label={"Ring " + company.phone}
+    >
+      <Icon name="phone" />
+      <span>{company.phone}</span>
+    </a>
+    <button aria-expanded="false" aria-controls="menu" aria-label="Öppna meny">
+      <Icon name="menu" />
+      <Icon name="close" />
+    </button>
+    <nav id="menu" aria-label="Huvudmeny">
+      {menu.map(([id, text]) => (
+        <a href={"#" + id}>{text}</a>
+      ))}
+    </nav>
+  </div>
+</header>
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>("header button")!;
+  const nav = document.querySelector("nav")!;
+  function setMenu(open: boolean) {
+    toggle.setAttribute("aria-expanded", String(open));
+    toggle.setAttribute("aria-label", open ? "Stäng meny" : "Öppna meny");
+    nav.classList.toggle("open", open);
+  }
+  toggle.onclick = () => setMenu(!nav.classList.contains("open"));
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && nav.classList.contains("open")) {
+      setMenu(false);
+      toggle.focus();
+    }
+  });
+  document.addEventListener("click", (e) => {
+    if (!toggle.contains(e.target as Node)) setMenu(false);
+  });
+  document.addEventListener("focusin", (e) => {
+    if (!(e.target as Element).closest("header")) setMenu(false);
+  });
+  const sections = document.querySelectorAll(
+    "main section[id], #galleri.multiple",
+  );
+  const update = () => {
+    let active = "start";
+    for (const section of sections)
+      if (section.getBoundingClientRect().top <= innerHeight * 0.45)
+        active = section.id;
+    if (scrollY + innerHeight >= document.documentElement.scrollHeight - 4)
+      active = "kontakt";
+    nav.querySelectorAll("a").forEach((link) => {
+      if (link.hash === "#" + active)
+        link.setAttribute("aria-current", "location");
+      else link.removeAttribute("aria-current");
+    });
+  };
+  update();
+  addEventListener("scroll", update, { passive: true });
+</script>
+<style>
+  header {
+    background: #121314;
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    color: white;
+  }
+  .wrap {
+    height: var(--header);
+  }
+  nav {
+    display: flex;
+    gap: clamp(18px, 2.4vw, 48px);
+  }
+  nav a {
+    font-size: 15px;
+    font-weight: 650;
+    position: relative;
+    padding: 14px 0;
+  }
+  nav a::after {
+    content: "";
+    position: absolute;
+    bottom: 4px;
+    left: 0;
+    height: 2px;
+    background: var(--gold);
+    width: 100%;
+    transform: scaleX(0);
+    transition: transform 0.23s;
+    transform-origin: left;
+  }
+  nav a:hover::after,
+  nav [aria-current]::after {
+    transform: scaleX(1);
+  }
+  .phone {
+    order: 1;
+    background: var(--gold);
+    color: #121314;
+    gap: 11px;
+    padding: 14px 20px;
+    font-weight: 800;
+    border-radius: 3px;
+  }
+  .phone:hover {
+    background: #ffda70;
+  }
+  button {
+    display: none;
+  }
+  @media (max-width: 1020px) {
+    nav {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      width: 100%;
+      background: #121314;
+      padding: 0 6vw 25px;
+    }
+    nav.open {
+      display: grid;
+      gap: 0;
+    }
+    nav a {
+      border-top: 1px solid #ffffff20;
+      font-size: 18px;
+    }
+    nav a::after {
+      display: none;
+    }
+    nav [aria-current] {
+      color: var(--gold);
+    }
+    button {
+      order: 2;
+      display: block;
+      color: white;
+      padding: 11px;
+      margin-right: -10px;
+      margin-left: 14px;
+    }
+    button[aria-expanded="false"] :global(svg:last-child),
+    button[aria-expanded="true"] :global(svg:first-child) {
+      display: none;
+    }
+    .phone {
+      margin-left: auto;
+      padding: 11px;
+    }
+  }
+  @media (max-width: 560px) {
+    .phone span {
+      display: none;
+    }
+  }
+</style>

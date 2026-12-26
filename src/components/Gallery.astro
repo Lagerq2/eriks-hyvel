@@ -1,0 +1,230 @@
+---
+import { getImage } from "astro:assets";
+import { gallery, copy } from "../data/company";
+import Photo from "./Photo.astro";
+import Icon from "./Icon.astro";
+const items = await Promise.all(
+  gallery.flatMap((image) =>
+    image.src
+      ? [
+          getImage({
+            src: image.src,
+            width: Math.min(2100, image.src.width),
+            format: "webp",
+            quality: 88,
+          }).then((full) => ({ image, href: full.src })),
+        ]
+      : [],
+  ),
+);
+---
+
+<section id="maskinpark" class="wrap block-section">
+  <div class="split grid items-center">
+    <div>
+      <p class="label">Maskinpark</p>
+      <h2>{copy.machineHeading}</h2>
+      <p>{copy.machineText}</p>
+    </div>
+    <div id="galleri" class:list={{ multiple: items.length > 1 }}>
+      {items.length > 1 && (
+        <>
+          <p class="label">Galleri</p>
+          <h2>Utförda arbeten</h2>
+        </>
+      )}
+      <div class="photos grid">
+        {items.map(({ image, href }) => (
+          <a
+            href={href}
+            class="relative overflow-hidden"
+            aria-label={"Förstora – " + image.alt}
+          >
+            <Photo
+              image={image}
+              sizes={
+                items.length > 1
+                  ? "(max-width:760px) 50vw, 33vw"
+                  : "(max-width:760px) 90vw, 44vw"
+              }
+            />
+            <span class="absolute flex items-center">
+              {items.length === 1 && "Visa helbild"}
+              <Icon name="expand" />
+            </span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </div>
+  <dialog aria-label="Bildvisare">
+    <button aria-label="Stäng" class="close">
+      <Icon name="close" />
+    </button>
+    <img alt="" />
+    <p aria-live="polite"></p>
+    {items.length > 1 && (
+      <>
+        <button aria-label="Föregående bild" class="prev">
+          <Icon name="prev" />
+        </button>
+        <button aria-label="Nästa bild" class="next">
+          <Icon name="next" />
+        </button>
+      </>
+    )}
+  </dialog>
+</section>
+<script>
+  const dialog = document.querySelector("dialog")!;
+  const links = Array.from(
+    document.querySelectorAll<HTMLAnchorElement>(".photos a"),
+  );
+  let current = 0;
+  function show(index: number) {
+    current = (index + links.length) % links.length;
+    const link = links[current];
+    const img = dialog.querySelector("img")!;
+    img.src = link.href;
+    img.alt = link.querySelector("img")!.alt;
+    dialog.querySelector("p")!.textContent =
+      `${current + 1} / ${links.length}  ·  ${img.alt}`;
+  }
+  links.forEach((link, i) =>
+    link.addEventListener("click", (e) => {
+      e.preventDefault();
+      show(i);
+      dialog.showModal();
+    }),
+  );
+  dialog.addEventListener("click", (e) => {
+    if (e.target === dialog || (e.target as Element).closest(".close"))
+      dialog.close();
+  });
+  dialog
+    .querySelector(".prev")
+    ?.addEventListener("click", () => show(current - 1));
+  dialog
+    .querySelector(".next")
+    ?.addEventListener("click", () => show(current + 1));
+  dialog.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowRight") show(current + 1);
+    if (e.key === "ArrowLeft") show(current - 1);
+  });
+  let start = 0;
+  dialog.addEventListener("touchstart", (e) => (start = e.touches[0].clientX));
+  dialog.addEventListener("touchend", (e) => {
+    const delta = start - e.changedTouches[0].clientX;
+    if (Math.abs(delta) > 60) show(current + Math.sign(delta));
+  });
+</script>
+<style>
+  .photos {
+    gap: 14px;
+  }
+  .split:has(.multiple) {
+    grid-template-columns: 1fr;
+  }
+  .split:has(.multiple) > div:first-child {
+    max-width: 760px;
+  }
+  .multiple .photos {
+    grid-template-columns: repeat(3, 1fr);
+    margin-top: 3rem;
+  }
+  .photos span {
+    gap: 12px;
+    font-size: 14px;
+    font-weight: 700;
+  }
+  #galleri {
+    scroll-margin-top: 24px;
+  }
+  .photos a {
+    aspect-ratio: 1.35;
+    background: #272727;
+  }
+  .photos :global(img) {
+    transition: transform 0.5s;
+  }
+  .photos a:hover :global(img) {
+    transform: scale(1.05);
+  }
+  .photos span,
+  button {
+    background: #121314bb;
+    color: white;
+    padding: 13px;
+    right: 0;
+    bottom: 0;
+  }
+  button:hover,
+  .photos a:hover span {
+    background: var(--gold);
+    color: black;
+  }
+  dialog {
+    background: #0d0e0ff7;
+    width: 100%;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    padding: 0;
+    color: white;
+    border: 0;
+  }
+  dialog[open] {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  dialog img {
+    max-width: 90%;
+    max-height: 80dvh;
+    object-fit: contain;
+  }
+  dialog button,
+  dialog p {
+    position: absolute;
+  }
+  dialog p {
+    text-align: center;
+    bottom: 3%;
+    padding: 0 12px;
+  }
+  .close {
+    top: 12px;
+    right: 12px;
+    bottom: auto;
+  }
+  .next,
+  .prev {
+    top: 50%;
+    bottom: auto;
+    transform: translateY(-50%);
+  }
+  .prev {
+    left: 0;
+    right: auto;
+  }
+  @media (max-width: 760px) {
+    .multiple .photos {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+    .photos span {
+      padding: 7px;
+    }
+    .next,
+    .prev {
+      top: 85%;
+    }
+    dialog img {
+      max-width: 100%;
+      max-height: 68dvh;
+    }
+    dialog p {
+      font-size: 13px;
+    }
+  }
+</style>

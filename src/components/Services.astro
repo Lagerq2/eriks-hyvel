@@ -1,0 +1,57 @@
+---
+import { services } from "../data/company";
+import Photo from "./Photo.astro";
+---
+
+<section id="tjanster" class="wrap block-section">
+  <p class="label">Vad vi gör</p>
+  <h2>Våra tjänster</h2>
+  <div class="services grid">
+    {services.map(({ title, text, image }, i) => (
+      <article>
+        {image.src && (
+          <div class="overflow-hidden">
+            <Photo image={image} sizes="(max-width:760px) 100vw, 33vw" />
+          </div>
+        )}
+        <span>0{i + 1}</span>
+        <h3>{title}</h3>
+        <p>{text}</p>
+      </article>
+    ))}
+  </div>
+</section>
+<style>
+  .services {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 3vw;
+    margin-top: 3rem;
+  }
+  article {
+    border-top: 2px solid #252729;
+    padding-top: 22px;
+  }
+  article div {
+    aspect-ratio: 1.55;
+    margin-bottom: 28px;
+  }
+  article span {
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    border-bottom: 3px solid var(--gold);
+    padding-bottom: 4px;
+  }
+  h3 {
+    font-size: clamp(23px, 2.1vw, 36px);
+    line-height: 1.15;
+    letter-spacing: -0.04em;
+    margin: 24px 0 16px;
+  }
+  @media (max-width: 760px) {
+    .services {
+      grid-template-columns: 1fr;
+      gap: 36px;
+    }
+  }
+</style>

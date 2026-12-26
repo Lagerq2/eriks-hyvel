@@ -1,0 +1,32 @@
+---
+const icons = {
+  arrow: "M3 12h18m-8-8 8 8-8 8",
+  next: "m9 5 7 7-7 7",
+  prev: "m15 5-7 7 7 7",
+  close: "M5 5l14 14M19 5 5 19",
+  menu: "M2 7h20M2 17h20",
+  expand: "M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6",
+  external: "M5 19 19 5M6 5h13v13",
+  down: "M12 2v20m-7-7 7 7 7-7",
+  up: "M12 22V2m-7 7 7-7 7 7",
+  phone:
+    "M7 3H4Q2 3 3 8Q6 19 17 21Q21 22 21 20V16L16 14L14 16Q10 14 8 10L10 8Z",
+};
+interface Props {
+  name: keyof typeof icons;
+}
+---
+
+<svg
+  aria-hidden="true"
+  width="22"
+  height="22"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.8"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d={icons[Astro.props.name]} />
+</svg>

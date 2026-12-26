@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.astro/
+underlag/
+test-results/
+.env*
+.vercel/
+forhandsvisning.html
